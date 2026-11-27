@@ -12,7 +12,9 @@ const connectDB = require('./config/db');
 
 dotenv.config();
 
-connectDB();
+if (!process.env.VERCEL) {
+  connectDB();
+}
 
 const app = express();
 
@@ -67,8 +69,9 @@ app.use(
         /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(normalizedOrigin)
       );
       const isRender = normalizedOrigin.endsWith('.onrender.com');
+      const isVercel = normalizedOrigin.endsWith('.vercel.app');
 
-      if (!origin || allowedOrigins.includes(normalizedOrigin) || isLocalhost || isRender) {
+      if (!origin || allowedOrigins.includes(normalizedOrigin) || isLocalhost || isRender || isVercel) {
         return callback(null, true);
       }
 
@@ -81,7 +84,12 @@ app.use(
 
 // Health check endpoint — placed early to respond instantly to Render/load-balancer probes
 // Bypasses body parsers and API rate limiters so deploy probes never time out or get blocked
-app.get(['/health', '/api/health'], (req, res) => {
+app.get(['/health', '/api/health'], async (req, res) => {
+  try {
+    await connectDB();
+  } catch {
+    // Still return health JSON with database state
+  }
   const databaseReady = mongoose.connection.readyState === 1;
   res.status(200).json({
     status: 'OK',
@@ -90,6 +98,15 @@ app.get(['/health', '/api/health'], (req, res) => {
     env: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString(),
   });
+});
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    res.status(503).json({ error: 'Database connection unavailable', details: error.message });
+  }
 });
 
 // Request logging
@@ -132,7 +149,7 @@ app.use('/api/expenses', require('./routes/expenseRoutes'));
 app.use('/api/approvals', require('./routes/approvalRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
   const frontendBuildPath = path.join(__dirname, '../frontend/dist');
   app.use(express.static(frontendBuildPath));
   app.use((req, res, next) => {
@@ -186,24 +203,28 @@ const initKeepAlive = () => {
 };
 
 const PORT = process.env.PORT || 5000;
-const server = app.listen(PORT, () => {
-  console.log(`✅ Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
-  initKeepAlive();
-});
+let server = null;
 
-// Graceful shutdown
-const shutdown = (signal) => {
-  console.log(`\n${signal} received. Shutting down gracefully...`);
-  if (keepAliveTimer) {
-    clearInterval(keepAliveTimer);
-    keepAliveTimer = null;
-  }
-  server.close(() => {
-    console.log('HTTP server closed.');
-    process.exit(0);
+if (!process.env.VERCEL) {
+  server = app.listen(PORT, () => {
+    console.log(`✅ Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+    initKeepAlive();
   });
-};
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+
+  // Graceful shutdown
+  const shutdown = (signal) => {
+    console.log(`\n${signal} received. Shutting down gracefully...`);
+    if (keepAliveTimer) {
+      clearInterval(keepAliveTimer);
+      keepAliveTimer = null;
+    }
+    server.close(() => {
+      console.log('HTTP server closed.');
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
 
 module.exports = app;

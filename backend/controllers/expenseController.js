@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const Expense = require('../models/Expense');
 const Notification = require('../models/Notification');
 const User = require('../models/User');
@@ -295,10 +297,30 @@ const uploadReceipt = async (req, res) => {
       return res.status(400).json({ error: 'Please upload a receipt file' });
     }
 
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const ext = path.extname(req.file.originalname || '') || '';
+    const filename = `${req.file.fieldname || 'receipt'}-${uniqueSuffix}${ext}`;
+
+    if (process.env.VERCEL) {
+      if (req.file.size > 2 * 1024 * 1024) {
+        return res.status(400).json({ error: 'Receipt file must be 2MB or smaller in serverless deployment.' });
+      }
+      const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+      return res.status(200).json({
+        message: 'Receipt uploaded successfully',
+        filename,
+        url: dataUrl,
+      });
+    }
+
+    const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '../uploads');
+    await fs.promises.mkdir(uploadDir, { recursive: true });
+    await fs.promises.writeFile(path.join(uploadDir, filename), req.file.buffer);
+
+    const fileUrl = `/uploads/${filename}`;
     return res.status(200).json({
       message: 'Receipt uploaded successfully',
-      filename: req.file.filename,
+      filename,
       url: fileUrl,
     });
   } catch (error) {
