@@ -1,8 +1,8 @@
 # 💳 KharchaKart - Expense Management System
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-KharchaKart_on_Render-00c7b7?style=for-the-badge&logo=render&logoColor=white)](https://kharchakart.onrender.com)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-KharchaKart_on_Render-00c7b7?style=for-the-badge&logo=render&logoColor=white)](https://kharchakart.vercel.app/)
 &nbsp;
-[![Live URL](https://img.shields.io/badge/Website-kharchakart.onrender.com-blue?style=for-the-badge)](https://kharchakart.onrender.com)
+[![Live URL](https://img.shields.io/badge/Website-kharchakart.onrender.com-blue?style=for-the-badge)](https://kharchakart.vercel.app/)
 
 KharchaKart is a full-stack MERN enterprise expense tracking and approval system featuring role-based workflows, multi-currency claims, digital receipts, analytics, and persistent dark/light themes.
 
@@ -45,6 +45,7 @@ KharchaKart is a full-stack MERN enterprise expense tracking and approval system
 npm run install:all
 
 # 2. Configure backend/.env with MONGODB_URI & JWT_SECRET
+
 # 3. Seed demo accounts and sample expenses
 npm run seed
 
@@ -61,5 +62,6 @@ npm run dev
 | `npm start` | Run backend server in production mode |
 
 ## ☁️ Deployment
-- **Live App**: [https://kharchakart.onrender.com](https://kharchakart.onrender.com)
-- **Blueprint**: Deployed on [Render](https://render.com) using [`render.yaml`](./render.yaml). Set `MONGODB_URI` and `JWT_SECRET` in environment variables.
+- **Live App**:
+[https://kharchakart.vercel.app/] (https://kharchakart.vercel.app/)
+- **Deploy**: Deployed on [Vercel](https://vercel.com) using [`vercel.json`](./Vercel.json). Set `MONGODB_URI` and `JWT_SECRET` in environment variables.
