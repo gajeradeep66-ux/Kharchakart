@@ -63,5 +63,4 @@ npm run dev
 
 ## ☁️ Deployment
 - **Live App**:
-[https://kharchakart.vercel.app/] (https://kharchakart.vercel.app/)
-- **Deploy**: Deployed on [Vercel](https://vercel.com) using [`vercel.json`](./Vercel.json). Set `MONGODB_URI` and `JWT_SECRET` in environment variables.
+https://kharchakart.vercel.app/
