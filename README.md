@@ -2,7 +2,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-KharchaKart_on_Render-00c7b7?style=for-the-badge&logo=render&logoColor=white)](https://kharchakart.vercel.app/)
 &nbsp;
-[![Live URL](https://img.shields.io/badge/Website-kharchakart.onrender.com-blue?style=for-the-badge)](https://kharchakart.vercel.app/)
+[![Live URL](https://img.shields.io/badge/Website-kharchakart.vercel.com-blue?style=for-the-badge)](https://kharchakart.vercel.app/)
 
 KharchaKart is a full-stack MERN enterprise expense tracking and approval system featuring role-based workflows, multi-currency claims, digital receipts, analytics, and persistent dark/light themes.
 
